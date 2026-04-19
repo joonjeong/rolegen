@@ -1,0 +1,16 @@
+apiVersion: rolegen/v1beta1
+kind: PermissionBundle
+metadata:
+  name: s3-readonly
+spec:
+  target: aws
+  aws:
+    includes:
+      - common-read
+    permissions:
+      - effect: Allow
+        actions:
+          - s3:GetObject
+        resources:
+          - arn:aws:s3:::broadway-app/*
+

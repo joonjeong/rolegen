@@ -1,0 +1,15 @@
+apiVersion: rolegen/v1beta1
+kind: PermissionBundle
+metadata:
+  name: common-read
+spec:
+  target: aws
+  aws:
+    permissions:
+      - effect: Allow
+        actions:
+          - cloudwatch:Describe*
+          - logs:Get*
+        resources:
+          - "*"
+

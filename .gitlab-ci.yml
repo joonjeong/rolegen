@@ -1,0 +1,69 @@
+stages:
+  - verify
+  - build
+
+default:
+  image: oven/bun:1.3.12
+  interruptible: true
+  cache:
+    key:
+      files:
+        - bun.lock
+    paths:
+      - .bun/install/cache
+  before_script:
+    - bun ci
+
+verify:
+  stage: verify
+  script:
+    - bun run format:check
+    - bun run lint
+    - bun run typecheck
+    - bun run test
+
+.build-binary:
+  stage: build
+  needs:
+    - verify
+  script:
+    - bun run build:unsigned
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - ${ROLEGEN_ARTIFACT_PATH}
+
+build:linux-amd64:
+  extends: .build-binary
+  variables:
+    ROLEGEN_BUILD_TARGETS: linux-amd64
+    ROLEGEN_ARTIFACT_PATH: dist/rolegen-linux-amd64
+    ROLEGEN_LINUX_AMD64_TARGET: bun-linux-x64-musl
+
+build:linux-arm64:
+  extends: .build-binary
+  variables:
+    ROLEGEN_BUILD_TARGETS: linux-arm64
+    ROLEGEN_ARTIFACT_PATH: dist/rolegen-linux-arm64
+    ROLEGEN_LINUX_ARM64_TARGET: bun-linux-arm64-musl
+
+build:windows-amd64:
+  extends: .build-binary
+  variables:
+    ROLEGEN_BUILD_TARGETS: windows-amd64
+    ROLEGEN_ARTIFACT_PATH: dist/rolegen-windows-amd64.exe
+
+build:macos-arm64:
+  extends: .build-binary
+  variables:
+    ROLEGEN_BUILD_TARGETS: macos
+    ROLEGEN_ARTIFACT_PATH: dist/rolegen-macos-arm64
+    ROLEGEN_MAC_TARGET: bun-darwin-arm64
+
+build:macos-x64:
+  extends: .build-binary
+  variables:
+    ROLEGEN_BUILD_TARGETS: macos
+    ROLEGEN_ARTIFACT_PATH: dist/rolegen-macos-x64
+    ROLEGEN_MAC_TARGET: bun-darwin-x64

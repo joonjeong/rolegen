@@ -1,0 +1,60 @@
+apiVersion: rolegen/v1alpha1
+kind: Role
+metadata:
+  name: broadway-app-developer
+spec:
+  target: aws
+  role:
+    function: app-developer
+    project: broadway
+  assignments:
+    users:
+      - ritchie
+      - ronnie
+      - doogie
+  permissions:
+    managedPolicies:
+      - arn:aws:iam::aws:policy/ReadOnlyAccess
+    bundleRefs:
+      - s3-readonly
+    resolvedBundles:
+      - name: common-read
+        includes: []
+        permissions:
+          - effect: Allow
+            actions:
+              - cloudwatch:Describe*
+              - logs:Get*
+            resources:
+              - "*"
+      - name: s3-readonly
+        includes:
+          - common-read
+        permissions:
+          - effect: Allow
+            actions:
+              - s3:GetObject
+            resources:
+              - arn:aws:s3:::broadway-app/*
+    inlinePolicies:
+      - name: s3-write-custom
+        document: |-
+          {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:PutObject"
+                ],
+                "Resource": [
+                  "arn:aws:s3:::broadway-app/*"
+                ]
+              }
+            ]
+          }
+  provider:
+    aws:
+      trust:
+        type: saml
+        audience: https://signin.aws.amazon.com/saml
