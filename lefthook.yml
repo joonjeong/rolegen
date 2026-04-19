@@ -3,8 +3,13 @@ pre-commit:
   commands:
     format:
       run: bun run format
+    format-go:
+      run: env GOCACHE=/tmp/rolegen-go-cache GOMODCACHE=/tmp/rolegen-go-modcache mise exec -- gofmt -w cmd/rolegen-go/main.go internal/gorolegen/*.go
     lint:
       run: bun run lint
+    lint-go:
+      run: env GOCACHE=/tmp/rolegen-go-cache GOMODCACHE=/tmp/rolegen-go-modcache mise exec -- go vet ./...
     test:
       run: bun run test
-
+    test-go:
+      run: env GOCACHE=/tmp/rolegen-go-cache GOMODCACHE=/tmp/rolegen-go-modcache mise exec -- go test ./...

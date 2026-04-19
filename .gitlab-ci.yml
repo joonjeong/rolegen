@@ -22,6 +22,14 @@ verify:
     - bun run typecheck
     - bun run test
 
+verify:go:
+  stage: verify
+  image: golang:1.26.2
+  script:
+    - test -z "$(gofmt -l cmd/rolegen-go/main.go internal/gorolegen/*.go)"
+    - go vet ./...
+    - go test ./...
+
 .build-binary:
   stage: build
   needs:
